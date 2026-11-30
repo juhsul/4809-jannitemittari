@@ -1,0 +1,1 @@
+set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} -g -Wa,--gdwarf-2")
