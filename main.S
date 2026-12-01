@@ -1,10 +1,28 @@
 #include "config.inc"
 
+
+.global __vector_12
+.type __vector_12, @function
+__vector_12: ; TCB0-keskeytys
+    push r16
+    in r16, CPU_SREG
+    push r16
+
+    pop r16
+    out CPU_SREG, r16
+    pop r16
+
+    reti
+
 .section .text
 .global main
 .type main, @function
 
 main: ; (RESET)
+
+    call tcb0_init
+
+    sei
 
 MAIN_LOOP:
 
