@@ -23,12 +23,7 @@ main: ; (RESET)
     clr r1
 
     call tcb0_init
-
-    ldi r16, 0xFF
-    sts PORTD_DIR, r16
-
-    ldi r16, 0b00000011
-    sts PORTC_DIR, r16
+    call sev_seg_init
 
     sei
 
