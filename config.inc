@@ -1,0 +1,26 @@
+.equ CPU_SREG, 0x003F
+
+.equ PORTC_DIR,      0x0440
+.equ PORTC_DIRSET,   0x0441
+.equ PORTC_DIRCLR,   0x0442
+.equ PORTC_OUT,      0x0444
+.equ PORTC_OUTSET,   0x0445
+.equ PORTC_OUTCLR,   0x0446
+.equ PORTC_OUTTGL,   0x0447
+.equ PORTC_IN,       0x0448
+
+.equ PORTD_DIR,      0x0460
+.equ PORTD_DIRSET,   0x0461
+.equ PORTD_DIRCLR,   0x0462
+.equ PORTD_OUT,      0x0464
+.equ PORTD_OUTSET,   0x0465
+.equ PORTD_OUTCLR,   0x0466
+.equ PORTD_OUTTGL,   0x0467
+.equ PORTD_IN,       0x0468
+
+.equ TCB0_CTRLA,     0x0A80
+.equ TCB0_CTRLB,     0x0A81
+.equ TCB0_INTCTRL,   0x0A85
+.equ TCB0_INTFLAGS,  0x0A86
+.equ TCB0_CNT,       0x0A8A
+.equ TCB0_CCMP,      0x0A8C
