@@ -29,6 +29,12 @@
 .equ PORTD_OUTTGL,   0x0467
 .equ PORTD_IN,       0x0468
 
+.equ TCA0_CTRLA,     0x0A00
+.equ TCA0_INTCTRL,   0x0A0A
+.equ TCA0_INTFLAGS,  0x0A0B
+.equ TCA0_CNT,       0x0A20
+.equ TCA0_PER,       0x0A26
+
 .equ TCB0_CTRLA,     0x0A80
 .equ TCB0_CTRLB,     0x0A81
 .equ TCB0_INTCTRL,   0x0A85
