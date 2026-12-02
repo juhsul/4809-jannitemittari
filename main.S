@@ -44,6 +44,10 @@ __vector_7: ; TCA0-keskeytys (Nappi-debounce ja 3 sekunnin pito-ominaisuus)
     in r16, CPU_SREG
     push r16
 
+    ; Nollataan ajastimen keskeytyslippu
+    ldi r16, 1
+    sts TCA0_INTFLAGS, r16
+
     ; Luetaan napin todellinen tila
     lds r16, PORTA_IN
     sbrc r16, 7 ; Skip if Bit in Register is Cleared
@@ -56,8 +60,7 @@ __vector_7: ; TCA0-keskeytys (Nappi-debounce ja 3 sekunnin pito-ominaisuus)
     ; Kasvatetaan laskuria
     lds r16, hold_count
     inc r16
-    sts hold_cnt, r16
-
+    sts hold_count, r16
     cpi r16, 60 ; 60 * 50 ms = 3 s
     brlo HOLD_EXIT ; Lopetetaan keskeytys jos nappia ei painettu kolmea sekuntia
 
@@ -77,6 +80,7 @@ HOLD_ABORT:
     sts TCA0_CNT + 1, r16
 
     ; Nollataan hold_count laskuri
+    clr r16
     sts hold_count, r16
 
     ; Nollataan PORTA PA7 keskeytyslippu
@@ -109,7 +113,7 @@ __vector_12: ; TCB0-keskeytys
 main: ; (RESET)
 
     clr r1
-    
+
     sts hold_count, r1
 
     call tca0_init
@@ -120,5 +124,82 @@ main: ; (RESET)
     sei
 
 MAIN_LOOP:
+
+    ; Tarkistetaan, että pitääkö mennä unskuttaan niin kuin olis jo!
+    lds r16, sleep_flag
+    tst r16 ; Test for Zero or Minus
+    breq MAIN_LOOP
+
+    ;;;;; Valmistellaan nukahtaminen ;;;;;
+
+    clr r16
+    sts sleep_flag, r16 ; Nollataan lippu seuraavaa kertaa varten
+
+    ; Sammutetaan 7-segmenttinäytön maa-transistorit
+    ldi r16, 0b00000011
+    sts PORTC_OUTCLR, r16
+
+    ; Sammutetaan multiplex-ajastin
+    lds r16, TCB0_CTRLA
+    andi r16, ~(1 << 0)
+    sts TCB0_CTRLA, r16
+
+; Odotetaan että käyttäjä päästää napin
+WAIT_RELEASE:
+    lds r16, PORTA_IN
+    sbrs r16, 7 ; Ohita hyppy, kun PA7 == 1 (nappi ylhäällä)
+    rjmp WAIT_RELEASE
+
+    ; Odotetaan vielä että kytkinvärähtely lakkaa karvalakkiajastimella
+    ldi r16, 2
+SLEEP_DELAY_1:
+    ldi r17, 255
+SLEEP_DELAY_2:
+    ldi r18, 255
+SLEEP_DELAY_3:
+    dec r18
+    brne SLEEP_DELAY_3
+    dec r17
+    brne SLEEP_DELAY_2
+    dec r16
+    brne SLEEP_DELAY_1
+
+    ; Kuitataan mahdolliset keskeytysliput
+    ldi  r16, (1 << 7)
+    sts  PORTA_INTFLAGS, r16
+
+    ; Low-level interrupt ja pull-up herätystä varten
+    ldi r16, 0b00001101
+    sts PORTA_PIN7CTRL, r16
+
+    ; Unimoodi ja sen aktivointi
+    ldi r16, 0b00000101
+    sts SLPCTRL_CTRLA, r16
+
+    ; Varmistetaan että keskeytykset ovat päällä,
+    ; että ei käy samalla lailla kuin Prinsessa Ruususelle
+    sei
+    sleep
+
+    ;;;;; Herääminen ;;;;;
+
+    ; Estetään uudelleen nukahtaminen
+    clr r16
+    sts SLPCTRL_CTRLA, r16
+
+    ; Kuitataan napin keskeytykset
+    ldi  r16, (1 << 7)
+    sts  PORTA_INTFLAGS, r16
+
+    ; Palautetaan napin normaali tila
+    ldi  r16, 0b00001011
+    sts  PORTA_PIN7CTRL, r16
+
+    ; Käynnistetään multiplexaus
+    lds  r16, TCB0_CTRLA
+    ori  r16, (1 << 0)
+    sts  TCB0_CTRLA, r16
+
+    sei ; Aktivoidaan keskeytykset ja jatketaan normaalia toimintaa
 
     rjmp MAIN_LOOP

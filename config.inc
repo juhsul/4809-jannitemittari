@@ -1,5 +1,7 @@
 .equ CPU_SREG, 0x003F
 
+.equ SLPCTRL_CTRLA,  0x0050
+
 .equ PORTA_DIR,      0x0400
 .equ PORTA_DIRSET,   0x0401
 .equ PORTA_DIRCLR,   0x0402
