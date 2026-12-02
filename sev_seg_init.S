@@ -5,6 +5,9 @@
 .type sev_seg_init, @function
 
 sev_seg_init:
+    sts disp_buf, r1
+    sts disp_buf + 1, r1
+
     ldi r16, 0xFF
     sts PORTD_DIR, r16
 
