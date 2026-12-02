@@ -116,6 +116,7 @@ main: ; (RESET)
 
     sts hold_count, r1
 
+    call input_disable
     call tca0_init
     call tcb0_init
     call sev_seg_init
