@@ -79,3 +79,13 @@
 .equ TCB0_INTFLAGS,  0x0A86
 .equ TCB0_CNT,       0x0A8A
 .equ TCB0_CCMP,      0x0A8C
+
+.equ ADC0_CTRLA,     0x0600
+.equ ADC0_CTRLB,     0x0601
+.equ ADC0_CTRLC,     0x0602
+.equ ADC0_CTRLD,     0x0603
+.equ ADC0_SAMPCTRL,  0x0605
+.equ ADC0_MUXPOS,    0x0606
+.equ ADC0_COMMAND,   0x0608
+.equ ADC0_INTFLAGS,  0x060B
+.equ ADC0_RES,       0x0610

@@ -31,7 +31,8 @@ input_disable:
     ; 7-segmenttinäytön segmentit pinneissä PD0 - PD7
 
     sts PORTE_PIN0CTRL, r16
-    ; ADC-mittaus pinnistä PE1
+    ; ADC-mittaus tehdään muxerin kautta, joten digitaalisen tulon voi disabloida
+    sts PORTE_PIN1CTRL, r16
     sts PORTE_PIN2CTRL, r16
     sts PORTE_PIN3CTRL, r16
 
