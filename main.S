@@ -7,6 +7,7 @@
 disp_buf: .space 2 ; ADC-lukuarvon tallennus
 hold_count: .space 1 ; Napin pitolaskuri
 sleep_flag: .space 1
+measure_count: .space 1 ; Mittausten tahtilaskuri
 
 .section .text
 
@@ -66,15 +67,27 @@ main: ; (RESET)
     call tcb0_init
     call sev_seg_init
     call button_init
+    call adc_init
 
     sei
 
 MAIN_LOOP:
 
+    ; TCB0 herättää 5 ms välein, mitataan joka 50. herääminen (250 ms)
+    lds r16, measure_count
+    inc r16
+    cpi r16, 50
+    brlo SAVE_COUNT
+    call adc_read
+    clr r16
+
+SAVE_COUNT:
+    sts measure_count, r16
+
     ; Tarkistetaan, että pitääkö mennä unskuttaan niin kuin olis jo!
     lds r16, sleep_flag
     tst r16 ; Test for Zero or Minus
-    breq MAIN_LOOP
+    breq SLEEP_IDLE
 
     ;;;;; Valmistellaan nukahtaminen ;;;;;
 
@@ -119,6 +132,8 @@ SLEEP_DELAY_3:
     sts PORTA_PIN7CTRL, r16
 
     ; Unimoodi ja sen aktivointi
+    ; Power-down: oskillaattori sammuu, kaikki oheislaitteet pysähtyvät.
+    ; Vain pinnin keskeytys herättää ja herääminen kestää kauemmin.
     ldi r16, 0b00000101
     sts SLPCTRL_CTRLA, r16
 
@@ -148,4 +163,22 @@ SLEEP_DELAY_3:
 
     sei ; Aktivoidaan keskeytykset ja jatketaan normaalia toimintaa
 
+    rjmp MAIN_LOOP
+
+SLEEP_IDLE:
+    ; Varmistetaan että TCB0 herättää, muuten ei nukuta
+    ; (datasheet 11.3.1: ilman keskeytystä laite ei herää koskaan)
+    lds r16, TCB0_CTRLA
+    sbrs r16, 0
+    rjmp MAIN_LOOP
+    lds r16, TCB0_INTCTRL
+    sbrs r16, 0
+    rjmp MAIN_LOOP
+
+    ; Odotetaan seuraavaa TCB0-keskeytystä IDLE-tilassa
+    ; IDLE: vain CPU-kello pysähtyy, oheislaitteet (TCB0, näyttö) jatkavat.
+    ; Herääminen on välitön, koska kello ei sammu. SMODE=00, SEN=1.
+    ldi r16, 0b00000001 ; SEN=1, SMODE=IDLE
+    sts SLPCTRL_CTRLA, r16
+    sleep
     rjmp MAIN_LOOP
