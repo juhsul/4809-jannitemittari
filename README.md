@@ -49,6 +49,4 @@ jonka `__vector_7` laskee 40 × 50 ms ja asettaa lipun.
 
 *Lisäoptimoinnit jotka eivät näy koodissa:*
 
-- *BOD (brown-out detector) on fuusiobitti `SYSCFG0.BODCFG`. Oletuksena se valvoo koko ajan,
-  myös unissa. Akkukäytössä se kannattaa laskea sampled 1.8 V -tilaan flash-vaiheessa
-  (`avrdude -U fuse...` buildin jälkeen); penkkisyötöllä ei kiirettä.*
+- *BOD-alijännitesuoja (SYSCFG0.BODCFG-fuusiobitti) valvoo oletuksena jatkuvasti myös unettomissa tiloissa. Jos haluaa optimoida virrankäyttöä tämä on ilmainen muutos.*
