@@ -1,5 +1,13 @@
 .equ CPU_SREG, 0x003F
 
+; --- Aikataulut: vaihda tästä -----------------------------------------
+.equ CLK_PER_HZ,     3333333 ; oletuskello resetin jälkeen
+.equ TICK_MS,              5 ; TCB0-keskeytyksen jakso = näytön virkistys
+.equ TICK_COUNTS,  CLK_PER_HZ * TICK_MS / 1000
+.equ MEASURE_MS,         250 ; mittausväli; 1..255 * TICK_MS
+.equ MEASURE_TICKS, MEASURE_MS / TICK_MS
+; ----------------------------------------------------------------------
+
 .equ SLPCTRL_CTRLA,  0x0050
 
 .equ PORTA_DIR,      0x0400
@@ -79,3 +87,13 @@
 .equ TCB0_INTFLAGS,  0x0A86
 .equ TCB0_CNT,       0x0A8A
 .equ TCB0_CCMP,      0x0A8C
+
+.equ ADC0_CTRLA,     0x0600
+.equ ADC0_CTRLB,     0x0601
+.equ ADC0_CTRLC,     0x0602
+.equ ADC0_CTRLD,     0x0603
+.equ ADC0_SAMPCTRL,  0x0605
+.equ ADC0_MUXPOS,    0x0606
+.equ ADC0_COMMAND,   0x0608
+.equ ADC0_INTFLAGS,  0x060B
+.equ ADC0_RES,       0x0610

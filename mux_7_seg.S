@@ -85,3 +85,22 @@ mux_7_seg:
     pop r0
 
     ret
+
+; Luku kahdeksi numeroksi
+; sisään: r16 = 0..99
+; ulos:   r16 = kymmenet, r17 = yksiköt
+.global bin_to_digits
+.type bin_to_digits, @function
+
+bin_to_digits:
+    mov r18, r16 ; työarvo
+    clr r16 ; kymmenet
+SUB10:
+    cpi r18, 10
+    brlo DONE
+    subi r18, 10
+    inc r16
+    rjmp SUB10
+DONE:
+    mov r17, r18 ; yksiköt
+    ret
