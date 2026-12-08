@@ -73,10 +73,10 @@ main: ; (RESET)
 
 MAIN_LOOP:
 
-    ; TCB0 herättää 5 ms välein, mitataan joka 50. herääminen (250 ms)
+    ; Mitataan joka MEASURE_TICKS herääminen (config.inc: MEASURE_MS)
     lds r16, measure_count
     inc r16
-    cpi r16, 50
+    cpi r16, MEASURE_TICKS
     brlo SAVE_COUNT
     call adc_read
     clr r16

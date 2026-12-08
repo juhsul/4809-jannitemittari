@@ -5,14 +5,14 @@
 .type tcb0_init, @function
 
 tcb0_init:
-    ; Tämä jakso on sekä näytön virkistys että mittaustahdin aikaperusta:
-    ; main.S mittaa joka 50. keskeytys (50 * 5 ms = 250 ms).
-    ; Jakson muuttaminen muuttaa siis myös mittaustahtia.
+    ; Tämä jakso on sekä näytön virkistys että mittaustahdin aikaperusta
+    ; (main.S laskee MEASURE_TICKS heräämistä per mittaus). Muuta jaksoa
+    ; config.inc:n TICK_MS:stä.
 
-    ; TOP-value (3'333'333 / 16667 = 1/200 s vakiokellolla)
-    ldi r16, lo8(16667)
+    ; TOP-value (CLK_PER * TICK_MS)
+    ldi r16, lo8(TICK_COUNTS)
     sts TCB0_CCMP, r16
-    ldi r16, hi8(16667)
+    ldi r16, hi8(TICK_COUNTS)
     sts TCB0_CCMP + 1, r16
 
     ; Enable

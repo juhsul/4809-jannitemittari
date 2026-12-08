@@ -6,7 +6,6 @@ out/
 AGENTS.md
 ATmega4809-datasheet.pdf
 prompts.csv
-log_prompt.sh
 
 .generated_files/
 build/
