@@ -3,9 +3,9 @@
 ; --- Aikataulut: vaihda tästä -----------------------------------------
 .equ CLK_PER_HZ,     3333333 ; oletuskello resetin jälkeen
 .equ TICK_MS,              5 ; TCB0-keskeytyksen jakso = näytön virkistys
-.equ TICK_COUNTS,  CLK_PER_HZ * TICK_MS / 1000
+.equ TICK_COUNTS,  CLK_PER_HZ * TICK_MS / 1000 ; TCB0 keskeytyksen ticks
 .equ MEASURE_MS,         250 ; mittausväli; 1..255 * TICK_MS
-.equ MEASURE_TICKS, MEASURE_MS / TICK_MS
+.equ MEASURE_TICKS, MEASURE_MS / TICK_MS ; Heräämisen aika
 ; ----------------------------------------------------------------------
 
 .equ SLPCTRL_CTRLA,  0x0050
@@ -87,6 +87,13 @@
 .equ TCB0_INTFLAGS,  0x0A86
 .equ TCB0_CNT,       0x0A8A
 .equ TCB0_CCMP,      0x0A8C
+
+.equ TCB1_CTRLA,     0x0A90
+.equ TCB1_CTRLB,     0x0A91
+.equ TCB1_INTCTRL,   0x0A95
+.equ TCB1_INTFLAGS,  0x0A96
+.equ TCB1_CNT,       0x0A9A
+.equ TCB1_CCMP,      0x0A9C
 
 .equ ADC0_CTRLA,     0x0600
 .equ ADC0_CTRLB,     0x0601

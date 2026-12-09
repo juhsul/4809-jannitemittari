@@ -15,6 +15,17 @@ seg_table:
 digit_mask:
     .byte 0x01, 0x02
 
+.global pwm_stop_start
+.type pwm_stop_start, @function
+
+pwm_stop_start:
+    ; Enable
+    ldi r16, 1
+    sts TCB1_CTRLA, r16
+
+    ret
+
+
 .global mux_7_seg
 .type mux_7_seg, @function
 
@@ -71,6 +82,10 @@ mux_7_seg:
     adc ZH, r1
     lpm r16, Z
     sts PORTC_OUTSET, r16
+
+    lds r16, pwm_cnt
+    cpse r16, r1
+    call pwm_stop_start
 
     ; Palautetaan työrekisterit ja tilarekisteri pinosta
     pop r31
