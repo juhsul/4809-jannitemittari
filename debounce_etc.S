@@ -58,11 +58,8 @@ PWM:
     ror r17
     sts pwm_ticks, r17
 
-    ; TOP-arvo
-    sts TCB1_CCMP, r17
-    sts TCB1_CCMP + 1, r18
+    ; TOP-arvo ja käynnistys itse mux-7-seg funktiossa vilkkumisen estämiseksi
 
-    call pwm_stop_start
 
 NO_PWM: ; Jatkaa keskeytyksen seuraavaan kohtaan
 
