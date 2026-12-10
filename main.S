@@ -8,6 +8,7 @@
 .global pwm_ticks
 .global btn_curr_state
 .global btn_prev_state
+.global wide_awake
 disp_buf: .space 2 ; ADC-lukuarvon tallennus
 hold_count: .space 1 ; Napin pitolaskuri
 sleep_flag: .space 1
@@ -18,6 +19,7 @@ pwm_cnt: .space 1
 pwm_ticks: .space 2 ; Multipleksoinnin ticks ajastimelle
 btn_curr_state: .space 1
 btn_prev_state: .space 1 ; Napin aikaisempi tila
+wide_awake: .space 1
 
 .section .text
 
@@ -29,9 +31,17 @@ __vector_6: ; PORTA-keskeytys (PA7-nappi)
     push r16
     in r16, CPU_SREG
     push r16
+    push r17
+
+    lds r16, wide_awake
+    ldi r17, 1
+    cpse r16, r17 ; Compare Skip if Equal
+    rjmp VEC6_END
 
     ; Poistetaan keskeytyksien kuuntelu (debounce)
-    ldi r16, 0b00001000
+    lds r16, PORTA_PIN7CTRL
+    andi r16, ~(1 << 0)
+    andi r16, ~(1 << 1)
     sts PORTA_PIN7CTRL, r16
 
     ; Aloitetaan ajastin, joka hoitaa debouncen yms.
@@ -39,6 +49,8 @@ __vector_6: ; PORTA-keskeytys (PA7-nappi)
     ori r16, 1
     sts TCA0_CTRLA, r16
 
+VEC6_END:
+    pop r17
     pop r16
     out CPU_SREG, r16
     pop r16
@@ -102,6 +114,7 @@ main: ; (RESET)
 
     ldi r16, 1
     sts btn_curr_state, r16
+    sts wide_awake, r16
     sts pwm_cnt, r1
 
     call input_disable
@@ -136,6 +149,7 @@ SAVE_COUNT:
 
     clr r16
     sts sleep_flag, r16 ; Nollataan lippu seuraavaa kertaa varten
+    sts wide_awake, r16
 
     ; Sammutetaan 7-segmenttinäytön maa-transistorit
     ldi r16, 0b00000011
@@ -204,7 +218,8 @@ SLEEP_DELAY_3:
     ori  r16, (1 << 0)
     sts  TCB0_CTRLA, r16
 
-    sei ; Aktivoidaan keskeytykset ja jatketaan normaalia toimintaa
+    ldi r16, 1
+    sts wide_awake, r16
 
     rjmp MAIN_LOOP
 
