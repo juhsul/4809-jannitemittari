@@ -98,6 +98,7 @@ main: ; (RESET)
     clr r1
 
     sts hold_count, r1
+    sts sleep_flag, r1
 
     ldi r16, 1
     sts btn_curr_state, r16
