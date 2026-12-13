@@ -1,19 +1,39 @@
 # Mikrokontrollerien ohjelmointi -kurssin projektityö
 
-Projektityössä ohjelmoidaan ATmega4809 mikrokontrollerilla yksinkertainen jännitemittari assembly-ohjelmointikielellä.
+Projektityössä ohjelmoidaan ATmega4809 mikrokontrollerilla yksinkertainen jännitemittari assembly-ohjelmointikielellä. Projekti on Tampereen ammattikorkeakoulun Mikrokontrollerien ohjelmointi -kurssin harjoitustyö.
 
-## Muistiinpanoja
-### Seitsemänsegmenttinäytön kytkentä
-Segmentti A --> PD0 \
-... \
-Segmentti G --> PD6 \
-Piste --> PD7 \
-\
-Ensimmäinen digitti --> PC0 \
-Toinen digitti --> PC1
+## Toiminta ##
+Mikrokontrolleri mittaa potentiometrin jännitettä välillä 0-VDD ja skaalaa sen kahdelle 7-segmenttinäytölle välille 0-99. Mikrokontrollerissa olevalla napilla on kolme funktiota:
+* 7-segmenttinäytön kirkkauden säätö (lyhyt painallus)
+* Mikrokontrollerin sammuttaminen (power-down) (2 s painallus)
+* Power-down -tilasta herääminen
 
-### Jännitemittaus
-Pinnistä PE1
+### ADC ###
+Lukeminen tapahtuu laittamalla adc ensin päälle, aloittamalla mittaus, odottamalla sen valmistumista, jälkiprosessoinnilla (jako 64 ja skaalaus 0-1023 -> 0-99) ja lopulta tallennuksella näytöille. ADC-lohko on päällä vain mittauksen ajan, eli se ei käytä ollenkaan virtaa suurimman osan ajasta. Mittauksia otetaan neljä kertaa sekunnissa.
+
+### Nappi ###
+Nappi toimii keskeytyksellä. Nappikeskeytyksessä käynnistetään TCA0-ajastin, joka 50 ms päästä laukaisee toisen keskeytyksen, jonka sisällä hoidetaan napin toiminnallisuus ja debounce. Nappi käynnistää TCB0-ajastimen vain jos mikrokontrolleri on täysin hereillä (wide_awake-muuttuja).
+
+### Multipleksaus ###
+7-segmenttinäytön multipleksaus hoituu TCB0-ajastinkeskeytystä hyödyntäen. TCB0-ajastimen pituus on vakio, ja se on 50 ms. Kirkkauden säätö aloittaa TCB1-ajastimen pwm_ticks-muuttujan pituiseksi ajaksi, jonka jälkeen TCB1-keskeytys sammuttaa näytön ennen kuin seuraava TCB0-keskeytys alkaa. Jos kirkkaus on täydessä kirkkaudessa, niin ennenaikaista sammutusta ei toteuteta, jolloin kyseessä oleva digitti sammuu vasta kun seuraava digitti sytytetään multipleksoinnin ansiosta.
+
+### MAIN_LOOP ###
+TCB0 herättää main loopin idle-tilasta, jolloin measure_count-muuttujaa ja vakiota MEASURE_TICKS verrataan. Jos ne ovat yhtäsuuret otetaan adc-mittaus. MEASURE_TICKS määrittää siis kuinka monta heräämissykliä on adc-mittausten välissä ja on säädettävissä helposti config.inc-tiedostossa. Tämän jälkeen tarkastetaan onko sleep_flag-muuttuja asetettu. Sen perusteella siirrytään syväuneen tai kevyeen uneen, joka jatkaa loopin normaalia toimintaa.
+
+## Virransäästöominaisuudet ##
+Ohjelmassa on kolme pääasiallista virransäästöominaisuutta.
+* Syväuni (power-down)
+* Kevyt uni (idle)
+* I/O-pinnien puskuroinnin poisto
+
+### Syväuni ###
+Mikrokontrolleri on mahdollista sammuttaa painamalla nappia pitkään, jolloin näyttö sammutetaan ja oheislaitteet, sekä prosessori sammuvat. Virrankulutus syväunessa on noin 10 μA.
+
+### Kevyt uni ###
+Jännitemittauksien välillä mikrokontrolleri laitetaan kevyeeseen uneen, jolloin prosessori sammuu, mutta oheislaitteet pysyvät käynnissä. Jatkuva TCB0-keskeytys herättää prosessorinkevyestä unesta 5 ms välein.
+
+### I/O-pinnien puskuroinnin poisto ###
+Käyttämättömien pinnien puskurointi poistettiin, joka yhdessä kelluvien pinnien ja häiriön kanssa kuluttaisi turhaa virtaa, kun puskurit vaihtavat jatkuvasti tilaansa häiriöiden mukaan. Kelluvat pinnit ja puskurointi kuluttivat turhaa virtaa noin 3 mA, joka mitattiin syväunessa, ennen puskuroinnin poistoa.
 
 ## Main loopin eteneminen
 
@@ -41,12 +61,3 @@ flowchart TD
     W2 --> WAKE["SLPCTRL = 0,<br/>TCB0 takaisin päälle"]
     WAKE --> LOOP
 ```
-
-`sleep_flag`in asettaa keskeytys, ei päälooppi: `__vector_6` (PA7) käynnistää TCA0:n,
-jonka `__vector_7` laskee 40 × 50 ms ja asettaa lipun.
-
----
-
-*Lisäoptimoinnit jotka eivät näy koodissa:*
-
-- *BOD-alijännitesuoja (SYSCFG0.BODCFG-fuusiobitti) valvoo oletuksena jatkuvasti myös unettomissa tiloissa. Jos haluaa optimoida virrankäyttöä tämä on ilmainen muutos.*
