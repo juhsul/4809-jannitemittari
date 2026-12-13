@@ -35,6 +35,9 @@ Jännitemittauksien välillä mikrokontrolleri laitetaan kevyeeseen uneen, jollo
 ### I/O-pinnien puskuroinnin poisto ###
 Käyttämättömien pinnien puskurointi poistettiin, joka yhdessä kelluvien pinnien ja häiriön kanssa kuluttaisi turhaa virtaa, kun puskurit vaihtavat jatkuvasti tilaansa häiriöiden mukaan. Kelluvat pinnit ja puskurointi kuluttivat turhaa virtaa noin 3 mA, joka mitattiin syväunessa, ennen puskuroinnin poistoa.
 
+## Piirikaavio ##
+![](/docs/4809-jännitemittari.svg)
+
 ## Main loopin eteneminen
 
 ```mermaid
